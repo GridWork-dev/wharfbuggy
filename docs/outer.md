@@ -1,6 +1,6 @@
-# Breakwater Outer course
+# Outer Harbor course
 
-A second, much larger Breakwater course: a 22.71 m clockwise loop on a big sunlit
+The larger of the two courses: a 22.71 m clockwise loop on a big sunlit
 diorama table (8.9 m × 8.0 m) by the harbor. The short harbor remains selectable with the revised slipway landing.
 All plan numbers are in **metres**.
 

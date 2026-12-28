@@ -1,12 +1,14 @@
 # Wharfbuggy
 
-A miniature 4WD RC truck driving on a sunlit harbor workbench — a 240 Hz Rust/Rapier3D WebAssembly simulation paired with Babylon.js (WebGPU / WebGL 2) and procedural Web Audio.
+Drive a toy 4WD truck around a model harbor on a workbench. It runs in your browser, with nothing to install.
 
 **Status:** `Experiment` — built over two days in December 2026 as a self-contained physics, rendering, and procedural-audio experiment rather than an ongoing game release. It is playable end-to-end and preserved as a working snapshot.
 
 **[Play it in your browser](https://gridwork-dev.github.io/wharfbuggy/)** (best on a computer with a keyboard)
 
 ![Wharfbuggy on Outer Harbor](media/outer-harbor.jpg)
+
+The physics is written in Rust with Rapier3D and runs 240 times a second as WebAssembly. Babylon.js draws the picture with WebGPU or WebGL 2. The 3D shapes and the sounds are made by code, with no recordings.
 
 *Built in December 2026. This public repository starts from a clean snapshot.*
 
@@ -16,26 +18,24 @@ Anyone who wants to drive a small physics-driven RC truck in the browser, inspec
 
 ## Run locally
 
-Prerequisites (pinned in `mise.toml`, `bun.lock`, and `sim/Cargo.lock`):
+Install these first:
 - [Bun](https://bun.sh/) `1.3.14`
-- [Rust](https://www.rust-lang.org/) `1.97.1` with the `wasm32-unknown-unknown` target
-- `wasm-bindgen-cli` `0.2.130`
+- [rustup](https://rustup.rs/), which installs Rust for the steps below
 - A system C compiler/linker and libc headers for Rust host build scripts (on minimal Linux, install `build-essential` or `gcc` + `glibc` headers)
 
-Install the Rust target and `wasm-bindgen-cli` if not already present:
+Then:
 
 ```sh
+git clone https://github.com/GridWork-dev/wharfbuggy.git
+cd wharfbuggy
 rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknown
-rustup default 1.97.1
+rustup override set 1.97.1
 cargo install --locked wasm-bindgen-cli --version 0.2.130
-```
-
-Then install JS packages and build the standalone offline HTML file:
-
-```sh
 bun install --frozen-lockfile
 bun run build
 ```
+
+`rustup override` sets the Rust version for this folder only. `cargo install` compiles the tool, which can take a minute or more.
 
 `bun run build` generates the procedural scene (`assets/scene.json`), compiles the Rust simulation (`sim/`) to WebAssembly, collects full third-party licence and notice texts from the lockfiles, and packs everything into one offline HTML file:
 
@@ -45,12 +45,12 @@ dist/wharfbuggy.html
 
 Open `dist/wharfbuggy.html` directly in your browser (no dev server or internet connection required; the page enforces `connect-src 'none'`). Full licence and notice texts for the code, Babylon.js, and every compiled-in Rust crate are built into the HTML behind the **Licences** link.
 
-To run the full local check suite after building:
+To run the same checks as CI after building (types, lint, Bun tests, Rust tests):
 
 ```sh
-bun run check   # TypeScript typecheck (requires dist/drive.js from bun run build)
-bun run lint    # Biome lint
-bun test        # Geometry, input, setup, replay, audio, and licence-notice tests
+bun run check
+bun run lint
+bun test
 cargo test --manifest-path sim/Cargo.toml --release --locked -- --test-threads=1
 ```
 
@@ -103,15 +103,17 @@ See [`docs/first-drive.md`](docs/first-drive.md) for tuning mat details and A/B 
 
 The vehicle simulation lives in a renderer-independent Rust crate ([`sim/`](sim/)) using `rapier3d` (`0.36.1`) with `enhanced-determinism` and fixed 1/240 s ticks. The truck is modelled in physical SI units (120 g chassis, 165 × 86 mm body, 14 mm tire radius, four independently loaded wheels, swept tread contact probes, load-sensitive friction circle, Ackermann steering, and a 1.6× driving clock stretch for playful feel alongside a 1.0× benchmark clock).
 
-Automated checks cover:
+CI builds the game, checks types and lint, and runs these tests on every push to `main` and every pull request:
 - **24 Rust tests** in `sim/` covering ramp clearance, 100-approach oblique landing grids, suspension settle, shortcuts, roof collisions, and tuning sensitivity ([`sim/README.md`](sim/README.md), [`sim/HANDLING.md`](sim/HANDLING.md), [`sim/RECOVERY.md`](sim/RECOVERY.md)).
-- **Native-crate vs WebAssembly parity** ([`sim/README.md`](sim/README.md), `sim/parity.ts`): the shell commands in `sim/README.md` compile `sim/` both natively and to `wasm32-unknown-unknown`, and `sim/parity.ts` compares their outputs to verify bit-exact matching across all 21 pose floats, wheel loads, and slip values over 1,200 ticks and 10 replays on both clocks.
 - **50 Bun tests** across `art/`, `web/`, and `tools/` validating procedural mesh watertightness/clearance, input curves, setup replay divergence, audio model logic, and third-party licence text coverage.
-- **31 automated offline audio checks** (`tools/sound-check.ts`) rendering 16 scenarios through headless Chrome's `OfflineAudioContext` and checking pitch tracking, quarter-speed scaling, slip squeal, and bridge plank cadence ([`docs/sound.md`](docs/sound.md)).
+
+CI does not run these. They are scripts that you start by hand:
+- **Native-crate vs WebAssembly parity** ([`sim/README.md`](sim/README.md), `sim/parity.ts`): the shell commands in `sim/README.md` compile `sim/` both natively and to `wasm32-unknown-unknown`, and `sim/parity.ts` compares their outputs to verify bit-exact matching across all 21 pose floats, wheel loads, and slip values over 1,200 ticks and 10 replays on both clocks. It covers the short loop, not Outer Harbor.
+- **31 offline audio checks** (`bun tools/sound-check.ts`, after building, with Google Chrome installed) rendering 16 scenarios through headless Chrome's `OfflineAudioContext` and checking pitch tracking, quarter-speed scaling, slip squeal, and bridge plank cadence ([`docs/sound.md`](docs/sound.md)).
 
 ## How this was built
 
-AI agents wrote much of the code, under the owner's direction. The browser build, Rust simulation, and audio graph were checked with deterministic Rust physics tests, native-versus-WebAssembly parity replays, headless Chrome drives (WebGPU and WebGL 2), and offline Web Audio signal analysis.
+AI agents wrote most of the code, under my direction.
 
 ## Licence and attributions
 

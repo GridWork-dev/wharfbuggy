@@ -1,4 +1,4 @@
-# Breakwater · the net loft
+# Short loop: the net loft shortcut
 
 Give the second lap a choice of jump and a quicker way past the last turn. Keep the familiar asphalt line, red bridge, ribs, lighthouse and original takeoff intact. The shortcut should reward slowing down enough to notice the planks and line up with the light through the shed. A flush cutting mat on the outside of the spawn straight gives the truck a home on the same bench.
 

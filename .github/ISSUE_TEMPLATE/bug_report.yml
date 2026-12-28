@@ -1,0 +1,30 @@
+name: Bug report
+description: Something does not start, does not do what the README says, or gives a wrong result.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        New features are not planned, and there is no promised time for a reply.
+        For a security problem, do not use this form. See SECURITY.md.
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repeat
+    attributes:
+      label: How to repeat it
+      description: The commands, inputs or clicks, one per line.
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Your setup
+      description: System, browser or language version, and the commit if you built it yourself.
+    validations:
+      required: true
