@@ -1,4 +1,4 @@
-//! Breakwater Outer: the 22.7 m clockwise loop in METRES. Mirrors
+//! Outer Harbor: the 22.7 m clockwise loop in METRES. Mirrors
 //! art/outer-course.ts number for number (plan, terrain, grip and hazards).
 //! Heading 0 drives toward -Z; positive curvature turns right, so the infield
 //! is on the right (r > 0) everywhere.

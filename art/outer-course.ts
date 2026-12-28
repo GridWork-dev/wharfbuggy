@@ -1,4 +1,4 @@
-// The Breakwater Outer course plan in METRES. sim/src/outer.rs mirrors every
+// The Outer Harbor course plan in METRES. sim/src/outer.rs mirrors every
 // number and formula here; art/outer.test.ts checks both against each other.
 // Heading 0 drives toward -Z. Positive curvature turns right, so the loop runs
 // clockwise seen from above (+Y) and the infield is always on the right (r > 0).

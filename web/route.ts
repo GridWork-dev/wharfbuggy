@@ -58,7 +58,7 @@ export function section(x: number, z: number) {
 	if (x > 0.203 && x < 0.417 && z < 0.02 && z > -0.36) return "Truss bridge";
 	if (x < -0.43 && z > 0.26 && z < 0.55) return "Tuning mat";
 	if (z < -0.5) return "Lighthouse";
-	return "Breakwater";
+	return "Short loop";
 }
 
 // Explicit recovery only. Nearest point on the main loop with its forward heading.

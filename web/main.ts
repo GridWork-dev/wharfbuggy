@@ -145,7 +145,7 @@ async function start() {
 	};
 	el("location").textContent = course
 		? "Outer Harbor · " + course.distance.toFixed(1) + " m"
-		: "Breakwater · Short loop";
+		: "Short loop";
 
 	const dummy = new Drive();
 	const rig = new Drive();
@@ -560,7 +560,7 @@ async function start() {
 						? "Watch for planks after the yellow ribs"
 						: auto
 							? "WASD / arrows to drive · Space brakes · C camera · R reset · H hide"
-							: "Shift full power · Space brake · C camera · P auto · R reset · H hide";
+							: "WASD / arrows to drive · Shift full power · Space brakes · C camera · P auto · R reset · H hide";
 		if (!el("telemetry").hidden) {
 			el("signals").textContent = [
 				`${backend}   240 Hz · ${Math.round(detail[8])} rpm`,

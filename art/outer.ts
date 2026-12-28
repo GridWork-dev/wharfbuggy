@@ -4,7 +4,7 @@ import { Model, p, type Paint, type V } from "./world-geometry";
 import { rail } from "./world-quay";
 import { BASIN, HALF, HAZARDS, JUMP, LENGTH, SEGS, SHOULDER, TABLE, height, pointAt } from "./outer-course";
 
-// The Breakwater Outer course: a 22.7 m clockwise loop on a big sunlit diorama
+// The Outer Harbor course: a 22.7 m clockwise loop on a big sunlit diorama
 // table. The plan lives in metres in ./outer-course; Model authors millimetres.
 const MM = 1000;
 
