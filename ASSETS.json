@@ -1,0 +1,42 @@
+[
+  {
+    "path": "media/outer-harbor.jpg",
+    "sha256": "7efad95b5496af68b8ce648df94f155dcef9a9e3e2103a44739452ef4de03a7a",
+    "source": "original",
+    "license": "MIT",
+    "reviewedBy": "Codex review agent",
+    "reviewedOn": "2026-12-28"
+  },
+  {
+    "path": "media/bench-overview.jpg",
+    "sha256": "836e89468a3dcb05f274f431971afe931564a723cac38c60e58abdcb52608321",
+    "source": "original",
+    "license": "MIT",
+    "reviewedBy": "Codex review agent",
+    "reviewedOn": "2026-12-28"
+  },
+  {
+    "path": "media/tuning-mat.jpg",
+    "sha256": "75752a04a0440659abc76c73c24f586dee4ad090b2b175af3f6f12f65433b7a3",
+    "source": "original",
+    "license": "MIT",
+    "reviewedBy": "Codex review agent",
+    "reviewedOn": "2026-12-28"
+  },
+  {
+    "path": "media/chassis-off.jpg",
+    "sha256": "04a870cd203f1414b48d65ccb135c6f4af324484ef453f2fa96d678cf26fff35",
+    "source": "original",
+    "license": "MIT",
+    "reviewedBy": "Codex review agent",
+    "reviewedOn": "2026-12-28"
+  },
+  {
+    "path": "media/short-loop.webm",
+    "sha256": "ecef1f4504889692ad7b01d32f431f24f5ce94ab17698128c84fd19113e1098c",
+    "source": "original",
+    "license": "MIT",
+    "reviewedBy": "Codex review agent",
+    "reviewedOn": "2026-12-28"
+  }
+]

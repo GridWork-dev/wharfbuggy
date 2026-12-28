@@ -1,0 +1,13 @@
+{
+	"compilerOptions": {
+		"strict": true,
+		"skipLibCheck": true,
+		"target": "ES2023",
+		"module": "Preserve",
+		"moduleResolution": "Bundler",
+		"noEmit": true,
+		"types": ["bun"],
+		"lib": ["ES2023", "DOM", "DOM.Iterable"]
+	},
+	"include": ["brand.ts", "art/**/*.ts", "web/**/*.ts", "tools/**/*.ts"]
+}

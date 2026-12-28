@@ -1,0 +1,25 @@
+{
+	"name": "wharfbuggy",
+	"license": "MIT",
+	"private": true,
+	"type": "module",
+	"packageManager": "bun@1.3.14",
+	"scripts": {
+		"scene": "bun tools/scene.ts",
+		"build": "bun tools/build.ts",
+		"check": "tsc --noEmit",
+		"lint": "biome lint brand.ts art web tools",
+		"test": "bun test",
+		"capture": "bun tools/capture.ts",
+		"replay": "bun tools/replay.ts"
+	},
+	"dependencies": {
+		"@babylonjs/core": "9.39.0"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.11",
+		"@types/bun": "1.3.14",
+		"playwright-core": "1.66.0",
+		"typescript": "7.0.2"
+	}
+}

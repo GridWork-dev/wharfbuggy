@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<title>__APP_NAME__</title>
+<style>/*__STYLE__*/</style>
+</head>
+<body>
+<canvas tabindex="0" aria-label="__APP_NAME__ driving on the harbor workbench"></canvas>
+<section id="ui" hidden>
+<header><div class="identity"><div class="brand"><i></i>__APP_NAME__</div><span class="label" id="location">Outer Harbor</span></div>
+<nav aria-label="Controls">
+<button type="button" id="course" title="Change route and return to the start"></button>
+<button type="button" id="drive">Drive</button>
+<button type="button" id="camera" title="Cycle cameras (C)">Camera · Chase</button>
+<button type="button" id="slow" aria-pressed="false" title="Slow motion (Q)">¼ speed</button>
+<button type="button" id="sound" aria-pressed="false" title="Toggle sound (M)">Sound</button>
+<button type="button" id="stats" aria-pressed="false" title="Suspension and tire data (T)">Data</button>
+<button type="button" id="reset" title="Back to the start (R)">Reset</button>
+<button type="button" id="recover" title="Rejoin the loop nearby (F)">Recover</button>
+<button type="button" id="garage" aria-keyshortcuts="G">Tuning mat <kbd>G</kbd></button></nav></header>
+<footer>
+<div class="dial"><div class="label" id="mode"></div><div><span id="speed">0.00</span> m/s</div>
+<div class="hint-row" id="tested">Tested on computers in Chrome, Firefox and Safari's engine (WebKit)</div>
+<div class="hint-row"><span id="hint">WASD / arrows to drive · Space brakes · C camera · R reset · H hide</span> · <a href="#licences" id="licences-link">Licences</a></div></div>
+<canvas id="map" hidden width="320" height="320" aria-label="Outer Harbor route and live position"></canvas>
+<div id="telemetry" hidden><div id="signals"></div><div id="wheel-data"></div></div>
+</footer>
+<div id="touch"><div id="stick" aria-hidden="true"><b></b></div><div class="pedals"><button type="button" id="reverse">Rev</button><button type="button" id="brake">Brake</button><button type="button" id="gas">Go</button></div></div>
+<div id="rec" hidden><span id="counter"></span><button type="button" id="finish">Finish run</button></div>
+<div id="replay" hidden>
+<div class="pair"><strong id="replay-label">Replay</strong><button type="button" id="watch-a">A</button><button type="button" id="watch-b">B</button><button type="button" id="pause">Pause</button><button type="button" id="after">Tuning mat</button></div>
+<input type="range" id="seek" value="0" min="0" max="1" aria-label="Replay tick"><span id="time"></span>
+</div>
+</section>
+<aside id="mat" hidden aria-label="Tuning mat">
+<div class="mat-top"><div class="mat-head"><div><div class="label">__APP_NAME__ / 4WD</div><h1>Tuning mat</h1></div><button type="button" id="back" title="Return to driving (Esc)">Drive <span aria-hidden="true">↗</span></button></div>
+<div id="landing" role="status" aria-live="polite" aria-atomic="true"><b id="landing-summary"></b><span id="landing-detail"></span></div></div>
+<div class="pair tabs"><button type="button" id="set-a">Setup A</button><button type="button" id="set-b">Setup B</button><button type="button" id="copy">A → B</button><button type="button" id="stock">Stock</button></div>
+<div id="knobs"></div>
+<div class="test-title"><h2>Same inputs</h2><select id="tape" aria-label="Input recording"><option value="jump">Ramp &amp; brake</option><option value="mine" disabled>My run</option><option value="rolling">Rolling · 1.23 m/s</option><option value="main">Main check</option><option value="loft">Slipway check</option></select></div>
+<p id="window"></p><div id="numbers"></div><div class="pair test-actions"><button type="button" id="watch">Replay A / B</button><button type="button" id="record">Record run</button></div>
+<p id="save">Both setups save on this device. Record up to 30 seconds from the start. <a href="#licences" id="licences-mat-link">Licences</a></p>
+</aside>
+<div id="mechanics" hidden>
+<button type="button" id="shell" aria-pressed="false">Body off</button>
+<button type="button" id="drop">Drop test</button>
+<span id="stroke"></span>
+</div>
+<div id="mat-caption" hidden><b>__APP_NAME__</b><span>Drag to inspect · Scroll to zoom</span></div>
+<div id="notice" role="status" aria-live="polite"></div>
+<div id="startup" role="status"><strong>__APP_NAME__</strong><span id="status">Opening __APP_NAME__</span></div>
+<dialog id="licences-dialog" aria-labelledby="licences-title">
+<div class="licences-head"><h2 id="licences-title">Licences &amp; Third-Party Notices</h2><button type="button" id="licences-close">Close</button></div>
+<pre id="licences-text"></pre>
+</dialog>
+<script type="text/plain" id="notices">__NOTICES__</script>
+<script type="application/octet-stream" id="physics">__WASM__</script>
+<script type="application/octet-stream" id="art">__SCENE__</script>
+<script type="module">__BUNDLE__</script>
+</body></html>

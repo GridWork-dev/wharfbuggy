@@ -1,0 +1,6 @@
+/assets/scene.json
+/dist/
+/node_modules/
+/sim/target/
+/captures/
+.DS_Store

@@ -1,0 +1,120 @@
+# Wharfbuggy
+
+A miniature 4WD RC truck driving on a sunlit harbor workbench — a 240 Hz Rust/Rapier3D WebAssembly simulation paired with Babylon.js (WebGPU / WebGL 2) and procedural Web Audio.
+
+**Status:** `Experiment` — built over two days in December 2026 as a self-contained physics, rendering, and procedural-audio experiment rather than an ongoing game release. It is playable end-to-end and preserved as a working snapshot.
+
+**[Play it in your browser](https://gridwork-dev.github.io/wharfbuggy/)** (best on a computer with a keyboard)
+
+![Wharfbuggy on Outer Harbor](media/outer-harbor.jpg)
+
+*Built in December 2026. This public repository starts from a clean snapshot.*
+
+## Who it is for
+
+Anyone who wants to drive a small physics-driven RC truck in the browser, inspect how a 240 Hz Rust/Rapier3D simulation pairs with Babylon.js over a narrow WebAssembly boundary, or experiment with procedural vehicle audio and A/B setup tuning.
+
+## Run locally
+
+Prerequisites (pinned in `mise.toml`, `bun.lock`, and `sim/Cargo.lock`):
+- [Bun](https://bun.sh/) `1.3.14`
+- [Rust](https://www.rust-lang.org/) `1.97.1` with the `wasm32-unknown-unknown` target
+- `wasm-bindgen-cli` `0.2.130`
+- A system C compiler/linker and libc headers for Rust host build scripts (on minimal Linux, install `build-essential` or `gcc` + `glibc` headers)
+
+Install the Rust target and `wasm-bindgen-cli` if not already present:
+
+```sh
+rustup toolchain install 1.97.1 --profile minimal --target wasm32-unknown-unknown
+rustup default 1.97.1
+cargo install --locked wasm-bindgen-cli --version 0.2.130
+```
+
+Then install JS packages and build the standalone offline HTML file:
+
+```sh
+bun install --frozen-lockfile
+bun run build
+```
+
+`bun run build` generates the procedural scene (`assets/scene.json`), compiles the Rust simulation (`sim/`) to WebAssembly, collects full third-party licence and notice texts from the lockfiles, and packs everything into one offline HTML file:
+
+```
+dist/wharfbuggy.html
+```
+
+Open `dist/wharfbuggy.html` directly in your browser (no dev server or internet connection required; the page enforces `connect-src 'none'`). Full licence and notice texts for the code, Babylon.js, and every compiled-in Rust crate are built into the HTML behind the **Licences** link.
+
+To run the full local check suite after building:
+
+```sh
+bun run check   # TypeScript typecheck (requires dist/drive.js from bun run build)
+bun run lint    # Biome lint
+bun test        # Geometry, input, setup, replay, audio, and licence-notice tests
+cargo test --manifest-path sim/Cargo.toml --release --locked -- --test-threads=1
+```
+
+## Gallery
+
+- **Outer Harbor** (22.71 m loop): [`media/outer-harbor.jpg`](media/outer-harbor.jpg) · [`media/bench-overview.jpg`](media/bench-overview.jpg)
+- **Tuning mat & removable shell**: [`media/tuning-mat.jpg`](media/tuning-mat.jpg) · [`media/chassis-off.jpg`](media/chassis-off.jpg)
+- **Short Harbor loop & net-loft shortcut (5.9 s silent WebM)**: [`media/short-loop.webm`](media/short-loop.webm)
+
+## Controls
+
+Outer Harbor starts in manual mode. Press `W` or an arrow key at any time to take over from an automated tour.
+
+| Action | Keyboard | Standard gamepad |
+| --- | --- | --- |
+| Throttle / reverse | `W` / `S` or `Up` / `Down` | Right / left trigger |
+| Steer | `A` / `D` or `Left` / `Right` | Left stick |
+| Brake | `Space` | Bottom face button |
+| Full motor demand | Hold `Shift` with throttle | Analog trigger |
+| Cycle camera (chase / inspect / bench) | `C` | Top face button |
+| Tuning mat (Setup A/B, drop test, body off) | `G` (`Esc` to exit) | Select |
+| Auto lap | `P` | — |
+| Slow motion (¼ speed) / Sound / Telemetry / Hide HUD | `Q` / `M` / `T` / `H` | On-screen controls |
+| Reset / Recover upright nearby | `R` / `F` | Start / Recover button |
+
+Touch controls appear automatically on touch devices. URL query parameters also work on `file://` URLs: `?course=harbor` (short loop), `?tour=outer`, `?tour=loft` (boathouse shortcut), `?garage=1` (tuning mat), `?backend=gl`, or `?backend=gpu`.
+
+See [`docs/first-drive.md`](docs/first-drive.md) for tuning mat details and A/B input recording.
+
+## Browser support
+
+- **Tested in this snapshot:** Linux headless Google Chrome (`159.x`) opening `dist/wharfbuggy.html` offline with zero network requests — default launch selects WebGL 2, and WebGPU works when launched with Linux Vulkan flags (`--enable-unsafe-webgpu --use-gl=angle --use-angle=vulkan --enable-features=Vulkan`).
+- **Also tried on the play page build:** Chrome 159 on macOS, Firefox 162 on Linux, and WebKit 27.2 on macOS (the engine behind Safari). In each, the game starts, drives, and opens the tuning mat without errors or outside requests.
+- **Untested:** the Safari app itself, Windows, phones, and tablets. Standard Web Audio synthesis is used without `AudioWorklet` so it stays compatible with the page's strict inline CSP.
+
+## What works and what does not
+
+**Works:**
+- Two playable courses: **Outer Harbor** (22.71 m loop with boardwalk, gravel S, long-wave straight, off-camber cobbles, and an elevated roller) and **Short loop** (compact harbor bench with a red truss bridge and a hidden net-loft shortcut through the boathouse).
+- **Tuning mat (`G`)**: adjust tires, springs, damping, ride height, and gearing across two saved setups (`A` and `B`), remove the body shell to inspect the four working coil springs, run a quarter-speed drop test, or record up to 30 seconds of driving and replay the exact same inputs on Setup A vs Setup B.
+- **Procedural Web Audio (`M`)**: motor shaft harmonics, brush noise, gear mesh whine, tire rolling/squeal, bridge plank knocks, suspension thuds, and harbor ambience synthesized in real time from simulation state.
+
+**Does not / known limits:**
+- No lap timing, AI opponents, multiplayer, or progression — it is a driving and tuning sandbox.
+- Physical gamepads, the Safari app itself, Windows, phones, and live speaker audio have not been tested.
+- The suspension impact safety clamp caps per-wheel normal load at 6 N, so extreme sharp-step impacts are bounded rather than exact.
+- Runoff beyond the table edge is bounded by walls rather than a workshop floor drop; steering linkages and props are rigid geometry.
+
+## How the physics is built and checked
+
+The vehicle simulation lives in a renderer-independent Rust crate ([`sim/`](sim/)) using `rapier3d` (`0.36.1`) with `enhanced-determinism` and fixed 1/240 s ticks. The truck is modelled in physical SI units (120 g chassis, 165 × 86 mm body, 14 mm tire radius, four independently loaded wheels, swept tread contact probes, load-sensitive friction circle, Ackermann steering, and a 1.6× driving clock stretch for playful feel alongside a 1.0× benchmark clock).
+
+Automated checks cover:
+- **24 Rust tests** in `sim/` covering ramp clearance, 100-approach oblique landing grids, suspension settle, shortcuts, roof collisions, and tuning sensitivity ([`sim/README.md`](sim/README.md), [`sim/HANDLING.md`](sim/HANDLING.md), [`sim/RECOVERY.md`](sim/RECOVERY.md)).
+- **Native-crate vs WebAssembly parity** ([`sim/README.md`](sim/README.md), `sim/parity.ts`): the shell commands in `sim/README.md` compile `sim/` both natively and to `wasm32-unknown-unknown`, and `sim/parity.ts` compares their outputs to verify bit-exact matching across all 21 pose floats, wheel loads, and slip values over 1,200 ticks and 10 replays on both clocks.
+- **50 Bun tests** across `art/`, `web/`, and `tools/` validating procedural mesh watertightness/clearance, input curves, setup replay divergence, audio model logic, and third-party licence text coverage.
+- **31 automated offline audio checks** (`tools/sound-check.ts`) rendering 16 scenarios through headless Chrome's `OfflineAudioContext` and checking pitch tracking, quarter-speed scaling, slip squeal, and bridge plank cadence ([`docs/sound.md`](docs/sound.md)).
+
+## How this was built
+
+AI agents wrote much of the code, under the owner's direction. The browser build, Rust simulation, and audio graph were checked with deterministic Rust physics tests, native-versus-WebAssembly parity replays, headless Chrome drives (WebGPU and WebGL 2), and offline Web Audio signal analysis.
+
+## Licence and attributions
+
+- Code and original procedural art/documentation: **MIT License** — see [`LICENSE`](LICENSE).
+- Shipped third-party JavaScript (`@babylonjs/core`), linked Rust 1.97.1 runtime (`std`/`core`/`alloc`/`panic_abort`/`compiler_builtins`, `dlmalloc 0.2.13`), and 43 Cargo registry crates resolved for `wasm32-unknown-unknown` (including `wasm-bindgen` glue): full verbatim texts in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), pinned upstream sources in [`third_party/licenses/SOURCES.md`](third_party/licenses/SOURCES.md), and embedded inside `dist/wharfbuggy.html` under **Licences**.
+- Every procedural 3D model, screenshot, video clip, sound voice, and font policy: see [`ASSETS.md`](ASSETS.md) and [`ASSETS.json`](ASSETS.json).
