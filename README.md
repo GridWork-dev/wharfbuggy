@@ -105,7 +105,7 @@ The vehicle simulation lives in a renderer-independent Rust crate ([`sim/`](sim/
 
 CI builds the game, checks types and lint, and runs these tests on every push to `main` and every pull request:
 - **24 Rust tests** in `sim/` covering ramp clearance, 100-approach oblique landing grids, suspension settle, shortcuts, roof collisions, and tuning sensitivity ([`sim/README.md`](sim/README.md), [`sim/HANDLING.md`](sim/HANDLING.md), [`sim/RECOVERY.md`](sim/RECOVERY.md)).
-- **50 Bun tests** across `art/`, `web/`, and `tools/` validating procedural mesh watertightness/clearance, input curves, setup replay divergence, audio model logic, and third-party licence text coverage.
+- **54 Bun tests** across `art/`, `web/`, and `tools/` validating procedural mesh watertightness/clearance, input curves and keyboard shortcuts, setup replay divergence, Outer Harbor recovery, audio model logic, and third-party licence text coverage.
 
 CI does not run these. They are scripts that you start by hand:
 - **Native-crate vs WebAssembly parity** ([`sim/README.md`](sim/README.md), `sim/parity.ts`): the shell commands in `sim/README.md` compile `sim/` both natively and to `wasm32-unknown-unknown`, and `sim/parity.ts` compares their outputs to verify bit-exact matching across all 21 pose floats, wheel loads, and slip values over 1,200 ticks and 10 replays on both clocks. It covers the short loop, not Outer Harbor.
