@@ -61,6 +61,14 @@ test("show low margin even after a good run, and count only consecutive loaded t
 test("roller reports a hit even if the wheels settle, and checks all ten samples", () => {
 	const take = simulate(fixture(), defaults().slots[0], approach(false), true);
 	expect(rollerResult(take)).toEqual({ warn: false, label: "settled" });
+	const hitSettled = simulate(
+		fixture(),
+		defaults().slots[0],
+		approach(false),
+		true,
+	);
+	hitSettled.solidTick = 40;
+	expect(rollerResult(hitSettled)).toEqual({ warn: true, label: "contact" });
 	take.poses[take.poses.length - 10][19] = 2;
 	expect(rollerResult(take)).toEqual({ warn: true, label: "unsettled" });
 	take.solidTick = 40;

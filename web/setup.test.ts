@@ -13,9 +13,12 @@ test("A and B survive round trip independently and reject invalid setup ranges",
 	s.slots[1][3] = -1.25;
 	expect(decodeSettings(JSON.stringify(s))).toEqual(s);
 	for (let i = 0; i < 5; i++) {
-		const bad = defaults();
-		bad.slots[1][i] = limits(i)[1] + 0.01;
-		expect(() => decodeSettings(JSON.stringify(bad))).toThrow();
+		const [min, max, step] = limits(i);
+		for (const out of [max + 0.01, max + step, min - step]) {
+			const bad = defaults();
+			bad.slots[1][i] = out;
+			expect(() => decodeSettings(JSON.stringify(bad))).toThrow();
+		}
 	}
 	expect(() => decodeSettings('{"active":0,"slots":[[],{}]}')).toThrow();
 });

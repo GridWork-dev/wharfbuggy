@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { axis, mixPose, summary, ticks } from "./timing";
 
-test("240 Hz at both display rates with no time skipped", () => {
-	for (const fps of [60, 120]) {
+test("240 Hz across 20 to 240 fps with no time skipped and negative dt ignored", () => {
+	for (const fps of [20, 60, 120, 240]) {
 		let n = 0,
 			debt = 0;
 		for (let i = 0; i < fps; i++) {
@@ -14,6 +14,7 @@ test("240 Hz at both display rates with no time skipped", () => {
 		expect(n).toBe(240);
 	}
 	expect(ticks(0, 1)).toEqual({ count: 24, lost: 216, debt: 0 });
+	expect(ticks(0.4, -0.05)).toEqual({ count: 0, lost: 0, debt: 0.4 });
 });
 test("interpolation takes the short path at wheel and quaternion wraps", () => {
 	const a = new Float32Array(21),

@@ -123,6 +123,15 @@ describe("model", () => {
 			0.25,
 			2,
 		);
+		// Impulse events (like landing thuds) also scale pitch by the slow-motion rate.
+		const j = await spec("jump");
+		const fullPitch = run(j.frames).events.find((e) => e.kind === "land")?.pitch;
+		const slowPitch = run(
+			j.frames.map((f) => ({ ...f, mech: { ...f.mech, rate: 0.25 } })),
+		).events.find((e) => e.kind === "land")?.pitch;
+		expect(fullPitch).toBeDefined();
+		expect(slowPitch).toBeDefined();
+		expect((slowPitch ?? 0) / (fullPitch ?? 1)).toBeCloseTo(0.25, 2);
 	});
 
 	test("reset: time running backwards forgets history without impacts", async () => {
