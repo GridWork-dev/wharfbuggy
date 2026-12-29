@@ -118,6 +118,7 @@ async function start() {
 	const licencesText = el("licences-text");
 	const openLicences = (ev: Event) => {
 		ev.preventDefault();
+		input.clear();
 		if (!licencesText.textContent) {
 			licencesText.textContent = el("notices").textContent?.trim() ?? "";
 		}
@@ -361,8 +362,14 @@ async function start() {
 			if (!sound) {
 				sound = makeSound();
 				await sound.start();
+				if (sound.ac.state !== "running")
+					notify("Audio unavailable · Try Sound again");
 			} else if (sound.ac.state === "running") await sound.ac.suspend();
-			else await sound.start();
+			else {
+				await sound.start();
+				if (sound.ac.state !== "running")
+					notify("Audio unavailable · Try Sound again");
+			}
 		} catch {
 			notify("Audio unavailable · Try Sound again");
 		} finally {
@@ -432,13 +439,16 @@ async function start() {
 	document.addEventListener("visibilitychange", () => {
 		previous = 0;
 		input.clear();
-		if (document.hidden && sound) void sound.ac.suspend().then(sync);
+		if (document.hidden && sound) void sound.ac.suspend().then(sync, sync);
 	});
-	engine.onContextLostObservable.add(() =>
+	engine.onContextLostObservable.add(() => {
+		paused = true;
+		input.clear();
+		if (sound) void sound.ac.suspend().then(sync, sync);
 		fail(
 			"Graphics device lost. Reload to retry or add ?backend=gl for WebGL 2.",
-		),
-	);
+		);
+	});
 	let startHeld = false,
 		cameraHeld = false,
 		matHeld = false;
@@ -532,7 +542,7 @@ async function start() {
 		mixPose(last, current, debt, interpolated);
 		if (!byMode) {
 			const tipped = 1 - 2 * (current[3] ** 2 + current[5] ** 2) < 0.35;
-			flipped = tipped ? flipped + seconds : 0;
+			flipped = tipped ? flipped + slice.count / HZ : 0;
 			if (flipped > 1.3) {
 				notify("Overturned · F to rejoin · R to reset");
 				flipped = -2;
