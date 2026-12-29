@@ -40,21 +40,24 @@ test("a brief neutral gap allows a countersteer while repeated taps stay small",
 	expect(steer(1)).toBe(tap);
 });
 
-test("letter shortcuts follow Latin keyboard layouts and fall back to physical codes on non-Latin layouts", () => {
-	// French AZERTY: printed A is physical KeyQ; printed M is physical Semicolon; unshifted 1/2 are & and é.
-	expect(shortcut("KeyQ", "a")).toBe("KeyA");
+test("letter shortcuts follow Latin keyboard layouts and keep every layout shortcut reachable", () => {
+	// French AZERTY: printed A sits on KeyQ (not a shortcut, so slow motion stays on KeyQ);
+	// printed M sits on Semicolon; unshifted 1/2 are & and é.
+	expect(shortcut("KeyQ", "a")).toBe("KeyQ");
 	expect(shortcut("Semicolon", "m")).toBe("KeyM");
 	expect(shortcut("Digit1", "&")).toBe("Digit1");
 	expect(shortcut("Digit2", "é")).toBe("Digit2");
-	// Dvorak: printed G, C, R, P, F, Q, T, H live on different physical keys.
-	expect(shortcut("KeyU", "g")).toBe("KeyG");
+	// Dvorak: printed C, F, G, H, M, P, Q, R, T live on I, Y, U, J, M, R, X, O, K.
 	expect(shortcut("KeyI", "c")).toBe("KeyC");
-	expect(shortcut("KeyP", "r")).toBe("KeyR");
-	expect(shortcut("KeyR", "p")).toBe("KeyP");
 	expect(shortcut("KeyY", "f")).toBe("KeyF");
-	expect(shortcut("KeyX", "q")).toBe("KeyQ");
-	expect(shortcut("KeyK", "t")).toBe("KeyT");
+	expect(shortcut("KeyU", "g")).toBe("KeyG");
 	expect(shortcut("KeyJ", "h")).toBe("KeyH");
+	expect(shortcut("KeyM", "m")).toBe("KeyM");
+	expect(shortcut("KeyR", "p")).toBe("KeyP");
+	expect(shortcut("KeyX", "q")).toBe("KeyQ");
+	expect(shortcut("KeyO", "r")).toBe("KeyR");
+	expect(shortcut("KeyK", "t")).toBe("KeyT");
+	expect(shortcut("KeyP", "l")).toBe("KeyP");
 	// Uppercase (Shift held) normalizes cleanly.
 	expect(shortcut("KeyU", "G")).toBe("KeyG");
 	// Non-Latin layout (Cyrillic): falls back to physical code.
@@ -63,4 +66,66 @@ test("letter shortcuts follow Latin keyboard layouts and fall back to physical c
 	// Control keys stay unchanged.
 	expect(shortcut("Escape", "Escape")).toBe("Escape");
 	expect(shortcut("Space", " ")).toBe("Space");
+
+	// Physical WASD always drives; verify every letter shortcut has a non-driving key per layout.
+	const driving = new Set(["KeyW", "KeyA", "KeyS", "KeyD"]);
+	const needed = [
+		"KeyC",
+		"KeyF",
+		"KeyG",
+		"KeyH",
+		"KeyM",
+		"KeyP",
+		"KeyQ",
+		"KeyR",
+		"KeyT",
+	];
+	const codes = [
+		"KeyQ",
+		"KeyW",
+		"KeyE",
+		"KeyR",
+		"KeyT",
+		"KeyY",
+		"KeyU",
+		"KeyI",
+		"KeyO",
+		"KeyP",
+		"KeyA",
+		"KeyS",
+		"KeyD",
+		"KeyF",
+		"KeyG",
+		"KeyH",
+		"KeyJ",
+		"KeyK",
+		"KeyL",
+		"Semicolon",
+		"KeyZ",
+		"KeyX",
+		"KeyC",
+		"KeyV",
+		"KeyB",
+		"KeyN",
+		"KeyM",
+	];
+	const layouts: Record<string, { keys: string; missing?: string[] }> = {
+		us: { keys: "qwertyuiopasdfghjkl;zxcvbnm" },
+		azerty: { keys: "azertyuiopqsdfghjklmwxcvbn," },
+		qwertz: { keys: "qwertzuiopasdfghjkl;yxcvbnm" },
+		dvorak: { keys: "',.pyfgcrlaoeuidhtns;qjkxbm" },
+		// Colemak puts printed R on physical KeyS (reverse driving) and prints P on physical KeyR.
+		colemak: { keys: "qwfpgjluy;arstdhneiozxcvbkm", missing: ["KeyR"] },
+		cyrillic: { keys: "йцукенгшщзфывапролджячсмить" },
+	};
+	for (const { keys, missing = [] } of Object.values(layouts)) {
+		const reachable = new Set<string>();
+		for (let i = 0; i < codes.length; i++) {
+			if (driving.has(codes[i])) continue;
+			reachable.add(shortcut(codes[i], keys[i]));
+		}
+		for (const action of needed) {
+			expect(reachable.has(action)).toBe(!missing.includes(action));
+		}
+	}
 });

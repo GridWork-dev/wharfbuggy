@@ -2,12 +2,13 @@ import { axis, HZ } from "./timing";
 import type { Sample } from "./setup";
 
 // Map letter shortcuts to the printed key on Latin layouts (AZERTY, QWERTZ,
-// Dvorak, Colemak), falling back to physical ev.code on non-Latin layouts.
+// Dvorak) only when the printed key is a shortcut; otherwise fall back to
+// physical ev.code (keeping AZERTY's slow-motion key and non-Latin layouts).
 export function shortcut(code: string, key: string): string {
 	if (code === "Escape" || code === "Space") return code;
 	if (key === "1" || code === "Digit1") return "Digit1";
 	if (key === "2" || code === "Digit2") return "Digit2";
-	if (/^[a-z]$/i.test(key)) return `Key${key.toUpperCase()}`;
+	if (/^[cfghmpqrt]$/i.test(key)) return `Key${key.toUpperCase()}`;
 	return code;
 }
 
