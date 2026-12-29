@@ -20,7 +20,7 @@ Anyone who wants to drive a small physics-driven RC truck in the browser, inspec
 
 Install these first:
 - [Bun](https://bun.sh/) `1.3.14`
-- [Node.js](https://nodejs.org/) (`>= 16.20`, needed by `tsc` and `biome` for `bun run check` and `bun run lint`; CI uses the `ubuntu-26.04` runner's preinstalled Node)
+- [Node.js](https://nodejs.org/) (`22` or newer, needed by `tsc` and `biome` for `bun run check` and `bun run lint`; CI uses the `ubuntu-26.04` runner's preinstalled Node)
 - [rustup](https://rustup.rs/), which installs Rust for the steps below
 - A system C compiler/linker and libc headers for Rust host build scripts (on minimal Linux, install `build-essential` or `gcc` + `glibc` headers)
 
