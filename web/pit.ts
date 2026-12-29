@@ -44,14 +44,21 @@ export function pit(
 	const check = probe(dummy, outer ? callbacks.roadCar : undefined);
 	let settings: Settings = defaults();
 	const storageError = () => {
-		el("save").textContent =
+		el("save-text").textContent =
 			"Setups last until this tab closes. This browser has disabled saving.";
 	};
+	let stored: string | null = null;
 	try {
-		const json = localStorage.getItem(storageSlot);
-		if (json) settings = decodeSettings(json);
+		stored = localStorage.getItem(storageSlot);
 	} catch {
 		storageError();
+	}
+	if (stored) {
+		try {
+			settings = decodeSettings(stored);
+		} catch {
+			// Ignore malformed saved settings and keep stock defaults.
+		}
 	}
 	const config = () => settings.slots[settings.active];
 	let mode: "drive" | "mat" | "record" | "replay" = "drive";

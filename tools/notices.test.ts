@@ -295,4 +295,14 @@ describe("third-party licence notices", () => {
 			assertRenderedCompleteness(embedded, expected);
 		}
 	});
+
+	test("storage notice keeps the tuning-mat Licences link outside its text node", () => {
+		const html = readFileSync("web/index.html", "utf8");
+		expect(html).toMatch(
+			/<p id="save"><span id="save-text">[^<]+<\/span>\s*<a href="#licences" id="licences-mat-link">Licences<\/a><\/p>/,
+		);
+		const pitSource = readFileSync("web/pit.ts", "utf8");
+		expect(pitSource).toContain('el("save-text").textContent');
+		expect(pitSource).not.toContain('el("save").textContent');
+	});
 });
