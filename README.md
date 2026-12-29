@@ -20,6 +20,7 @@ Anyone who wants to drive a small physics-driven RC truck in the browser, inspec
 
 Install these first:
 - [Bun](https://bun.sh/) `1.3.14`
+- [Node.js](https://nodejs.org/) (`>= 16.20`, needed by `tsc` and `biome` for `bun run check` and `bun run lint`; CI uses the `ubuntu-26.04` runner's preinstalled Node)
 - [rustup](https://rustup.rs/), which installs Rust for the steps below
 - A system C compiler/linker and libc headers for Rust host build scripts (on minimal Linux, install `build-essential` or `gcc` + `glibc` headers)
 
@@ -105,7 +106,7 @@ The vehicle simulation lives in a renderer-independent Rust crate ([`sim/`](sim/
 
 CI builds the game, checks types and lint, and runs these tests on every push to `main` and every pull request:
 - **24 Rust tests** in `sim/` covering ramp clearance, 100-approach oblique landing grids, suspension settle, shortcuts, roof collisions, and tuning sensitivity ([`sim/README.md`](sim/README.md), [`sim/HANDLING.md`](sim/HANDLING.md), [`sim/RECOVERY.md`](sim/RECOVERY.md)).
-- **54 Bun tests** across `art/`, `web/`, and `tools/` validating procedural mesh watertightness/clearance, input curves and keyboard shortcuts, setup replay divergence, Outer Harbor recovery, audio model logic, and third-party licence text coverage.
+- **55 Bun tests** across `art/`, `web/`, and `tools/` validating procedural mesh watertightness/clearance, input curves and keyboard shortcuts, setup replay divergence, Outer Harbor recovery, audio model logic, and third-party licence text coverage.
 
 CI does not run these. They are scripts that you start by hand:
 - **Native-crate vs WebAssembly parity** ([`sim/README.md`](sim/README.md), `sim/parity.ts`): the shell commands in `sim/README.md` compile `sim/` both natively and to `wasm32-unknown-unknown`, and `sim/parity.ts` compares their outputs to verify bit-exact matching across all 21 pose floats, wheel loads, and slip values over 1,200 ticks and 10 replays on both clocks. It covers the short loop, not Outer Harbor.
