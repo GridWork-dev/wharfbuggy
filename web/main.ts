@@ -2,7 +2,7 @@ import { APP_NAME } from "../brand";
 import { outer, line } from "../art/outer";
 import { harborLine, routeMap } from "./outer-route";
 import type { FreeCamera } from "@babylonjs/core/Cameras/freeCamera";
-import { inputs } from "./input";
+import { inputs, shortcut } from "./input";
 import { liveView } from "./view";
 import { pit } from "./pit";
 import type { Sample } from "./setup";
@@ -388,14 +388,13 @@ async function start() {
 			input.keys.add(ev.code);
 			return;
 		}
-		if (!ev.repeat && garage.key(ev.code)) {
-			if (!garage.park || ["Escape", "KeyG"].includes(ev.code))
-				ev.preventDefault();
-			return;
-		}
-		if (garage.park) return;
-		if (keys.includes(ev.code)) {
-			if (garage.replay) return;
+		const action = shortcut(ev.code, ev.key);
+		if (!garage.park && keys.includes(ev.code)) {
+			if (garage.replay) {
+				if (!ev.repeat && ev.code === "Space" && garage.key("Space"))
+					ev.preventDefault();
+				return;
+			}
 			if (
 				ev.code === "Space" &&
 				ev.target instanceof HTMLButtonElement &&
@@ -409,16 +408,23 @@ async function start() {
 				stepped = false;
 			}
 			takeControl();
+			return;
 		}
+		if (!ev.repeat && garage.key(action)) {
+			if (!garage.park || ["Escape", "KeyG"].includes(action))
+				ev.preventDefault();
+			return;
+		}
+		if (garage.park) return;
 		if (ev.repeat) return;
-		if (ev.code === "KeyC") changeCamera();
-		if (ev.code === "KeyP") el("drive").click();
-		if (ev.code === "KeyR") reset();
-		if (ev.code === "KeyF") el("recover").click();
-		if (ev.code === "KeyQ") el("slow").click();
-		if (ev.code === "KeyT") el("stats").click();
-		if (ev.code === "KeyM") el("sound").click();
-		if (ev.code === "KeyH" && !garage.replay && !garage.recording)
+		if (action === "KeyC") changeCamera();
+		if (action === "KeyP") el("drive").click();
+		if (action === "KeyR") reset();
+		if (action === "KeyF") el("recover").click();
+		if (action === "KeyQ") el("slow").click();
+		if (action === "KeyT") el("stats").click();
+		if (action === "KeyM") el("sound").click();
+		if (action === "KeyH" && !garage.replay && !garage.recording)
 			ui.hidden = !ui.hidden;
 	});
 	window.addEventListener("keyup", (ev) => input.keys.delete(ev.code));

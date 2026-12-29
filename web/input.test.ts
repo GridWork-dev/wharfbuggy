@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { digitalInput, transmitter } from "./input";
+import { digitalInput, shortcut, transmitter } from "./input";
 test("torque is independent of steering, speed and route. Only brake input brakes.", () => {
 	for (const v of [0, 1, 1.5, 2.12]) {
 		const turn = digitalInput(v, 1, 1, 0, false);
@@ -38,4 +38,29 @@ test("a brief neutral gap allows a countersteer while repeated taps stay small",
 	for (let i = 0; i < 65; i++) steer(-1);
 	for (let i = 0; i < 14; i++) steer(0);
 	expect(steer(1)).toBe(tap);
+});
+
+test("letter shortcuts follow Latin keyboard layouts and fall back to physical codes on non-Latin layouts", () => {
+	// French AZERTY: printed A is physical KeyQ; printed M is physical Semicolon; unshifted 1/2 are & and é.
+	expect(shortcut("KeyQ", "a")).toBe("KeyA");
+	expect(shortcut("Semicolon", "m")).toBe("KeyM");
+	expect(shortcut("Digit1", "&")).toBe("Digit1");
+	expect(shortcut("Digit2", "é")).toBe("Digit2");
+	// Dvorak: printed G, C, R, P, F, Q, T, H live on different physical keys.
+	expect(shortcut("KeyU", "g")).toBe("KeyG");
+	expect(shortcut("KeyI", "c")).toBe("KeyC");
+	expect(shortcut("KeyP", "r")).toBe("KeyR");
+	expect(shortcut("KeyR", "p")).toBe("KeyP");
+	expect(shortcut("KeyY", "f")).toBe("KeyF");
+	expect(shortcut("KeyX", "q")).toBe("KeyQ");
+	expect(shortcut("KeyK", "t")).toBe("KeyT");
+	expect(shortcut("KeyJ", "h")).toBe("KeyH");
+	// Uppercase (Shift held) normalizes cleanly.
+	expect(shortcut("KeyU", "G")).toBe("KeyG");
+	// Non-Latin layout (Cyrillic): falls back to physical code.
+	expect(shortcut("KeyG", "п")).toBe("KeyG");
+	expect(shortcut("KeyM", "ь")).toBe("KeyM");
+	// Control keys stay unchanged.
+	expect(shortcut("Escape", "Escape")).toBe("Escape");
+	expect(shortcut("Space", " ")).toBe("Space");
 });

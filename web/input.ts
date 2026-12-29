@@ -1,6 +1,16 @@
 import { axis, HZ } from "./timing";
 import type { Sample } from "./setup";
 
+// Map letter shortcuts to the printed key on Latin layouts (AZERTY, QWERTZ,
+// Dvorak, Colemak), falling back to physical ev.code on non-Latin layouts.
+export function shortcut(code: string, key: string): string {
+	if (code === "Escape" || code === "Space") return code;
+	if (key === "1" || code === "Digit1") return "Digit1";
+	if (key === "2" || code === "Digit2") return "Digit2";
+	if (/^[a-z]$/i.test(key)) return `Key${key.toUpperCase()}`;
+	return code;
+}
+
 // Digital controls request torque and servo travel. Neither knows the path.
 // A tap engages on the first tick. A sustained press asks for a tighter turn.
 export function digitalInput(
@@ -93,11 +103,12 @@ export function inputs() {
 	function move(ev: PointerEvent) {
 		if (!stick.hasPointerCapture(ev.pointerId)) return;
 		const w = stick.getBoundingClientRect();
+		const radius = Math.max(1, w.width / 2 - 22);
 		steering = Math.max(
 			-1,
-			Math.min(1, (ev.clientX - w.left - w.width / 2) / (w.width / 2 - 22)),
+			Math.min(1, (ev.clientX - w.left - w.width / 2) / radius),
 		);
-		thumb.style.transform = `translateX(${steering * (w.width / 2 - 22)}px)`;
+		thumb.style.transform = `translateX(${steering * radius}px)`;
 	}
 	stick.onpointerdown = (e) => {
 		stick.setPointerCapture(e.pointerId);
