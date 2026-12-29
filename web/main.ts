@@ -11,7 +11,7 @@ import init, { Drive } from "../dist/drive.js";
 import type { Mesh } from "../art/types";
 import { renderer, prepare } from "./render";
 import { HZ, mixPose, summary, ticks } from "./timing";
-import { makeSound } from "./sound";
+import { makeSound, soundButton } from "./sound";
 
 function el(id: string) {
 	const e = document.getElementById(id);
@@ -184,7 +184,6 @@ async function start() {
 	const loftTour = params.get("tour") === "loft";
 	let intent: Sample = [0, 0, 0],
 		noticeTimer = 0,
-		pressing = false,
 		flipped = 0,
 		found = false;
 	const wheels = Array.from({ length: 4 }, () => {
@@ -355,25 +354,18 @@ async function start() {
 		el("telemetry").hidden = !el("telemetry").hidden;
 		sync();
 	};
-	el("sound").onclick = async () => {
-		if (pressing) return;
-		pressing = true;
-		try {
-			const turningOff = sound?.ac.state === "running";
-			if (turningOff && sound) await sound.ac.suspend();
-			else {
-				if (!sound) sound = makeSound();
-				await sound.start();
-				if (sound.ac.state !== "running")
-					notify("Audio unavailable · Try Sound again");
-			}
-		} catch {
-			notify("Audio unavailable · Try Sound again");
-		} finally {
-			pressing = false;
-			sync();
-		}
-	};
+	const audio = soundButton({
+		running: () => sound?.ac.state === "running",
+		start: async () => {
+			if (!sound) sound = makeSound();
+			await sound.start();
+			return sound.ac.state === "running";
+		},
+		suspend: () => sound?.ac.suspend(),
+		notify,
+		sync,
+	});
+	el("sound").onclick = () => void audio.click();
 	const keys = [
 		"ArrowLeft",
 		"ArrowRight",
@@ -436,12 +428,12 @@ async function start() {
 	document.addEventListener("visibilitychange", () => {
 		previous = 0;
 		input.clear();
-		if (document.hidden && sound) void sound.ac.suspend().then(sync, sync);
+		if (document.hidden) audio.hide();
 	});
 	engine.onContextLostObservable.add(() => {
 		paused = true;
 		input.clear();
-		if (sound) void sound.ac.suspend().then(sync, sync);
+		audio.hide();
 		fail(
 			"Graphics device lost. Reload to retry or add ?backend=gl for WebGL 2.",
 		);

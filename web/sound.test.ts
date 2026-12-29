@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { drive, lap, scenarios } from "../tools/sound-check";
-import { makeSound } from "./sound";
+import { makeSound, soundButton } from "./sound";
 import {
 	BRIDGE,
 	LOCK,
@@ -508,5 +508,37 @@ describe("makeSound graph", () => {
 		}
 		// Param.rec throws on any non-finite value, so reaching here is the assertion.
 		expect(ac.params.length).toBeGreaterThan(60);
+	});
+
+	test("sound button recovers when the tab hides during a hanging resume", async () => {
+		let running = false;
+		let starts = 0;
+		let suspends = 0;
+		const notices: string[] = [];
+		const button = soundButton({
+			running: () => running,
+			start: () => {
+				starts++;
+				if (starts === 1) return new Promise<boolean>(() => {});
+				running = true;
+				return Promise.resolve(true);
+			},
+			suspend: () => {
+				suspends++;
+				running = false;
+				return Promise.resolve();
+			},
+			notify: (text) => notices.push(text),
+			sync: () => {},
+		});
+
+		void button.click();
+		button.hide();
+		await button.click();
+
+		expect(starts).toBe(2);
+		expect(suspends).toBe(1);
+		expect(running).toBe(true);
+		expect(notices).toEqual([]);
 	});
 });

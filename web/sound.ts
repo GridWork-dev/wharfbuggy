@@ -578,3 +578,36 @@ export function makeSound<C extends BaseAudioContext>(
 		},
 	};
 }
+
+export function soundButton(ops: {
+	running: () => boolean;
+	start: () => Promise<boolean>;
+	suspend: () => Promise<void> | undefined;
+	notify: (text: string) => void;
+	sync: () => void;
+}) {
+	let pressing = false;
+	let seq = 0;
+	return {
+		async click() {
+			if (pressing) return;
+			const id = ++seq;
+			pressing = true;
+			try {
+				if (ops.running()) await ops.suspend();
+				else if (!(await ops.start()))
+					ops.notify("Audio unavailable · Try Sound again");
+			} catch {
+				ops.notify("Audio unavailable · Try Sound again");
+			} finally {
+				if (seq === id) pressing = false;
+				ops.sync();
+			}
+		},
+		hide() {
+			++seq;
+			pressing = false;
+			void ops.suspend()?.then(ops.sync, ops.sync);
+		},
+	};
+}
