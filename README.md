@@ -97,7 +97,7 @@ See [`docs/first-drive.md`](docs/first-drive.md) for tuning mat details and A/B 
 - No lap timing, AI opponents, multiplayer, or progression — it is a driving and tuning sandbox.
 - Physical gamepads, the Safari app itself, Windows, phones, and live speaker audio have not been tested.
 - The suspension impact safety clamp caps per-wheel normal load at 6 N, so extreme sharp-step impacts are bounded rather than exact.
-- Runoff beyond the table edge is bounded by walls rather than a workshop floor drop; steering linkages and props are rigid geometry.
+- Walls close in the Outer Harbor. The Short loop has only low rails: a fast truck can climb over them and drive on past the table (press `F` to come back). Steering linkages and props are rigid geometry.
 
 ## How the physics is built and checked
 
