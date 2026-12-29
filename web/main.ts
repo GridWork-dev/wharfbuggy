@@ -359,13 +359,10 @@ async function start() {
 		if (pressing) return;
 		pressing = true;
 		try {
-			if (!sound) {
-				sound = makeSound();
-				await sound.start();
-				if (sound.ac.state !== "running")
-					notify("Audio unavailable · Try Sound again");
-			} else if (sound.ac.state === "running") await sound.ac.suspend();
+			const turningOff = sound?.ac.state === "running";
+			if (turningOff && sound) await sound.ac.suspend();
 			else {
+				if (!sound) sound = makeSound();
 				await sound.start();
 				if (sound.ac.state !== "running")
 					notify("Audio unavailable · Try Sound again");
